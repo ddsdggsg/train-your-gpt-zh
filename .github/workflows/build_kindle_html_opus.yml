@@ -1,0 +1,127 @@
+name: Build Kindle book
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout tutorial
+        uses: actions/checkout@v4
+        with:
+          repository: l0K1ngg/how-to-train-your-gpt-zh
+          path: src
+
+      - name: Install pandoc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc
+          pandoc --version
+
+      - name: Write Kindle CSS and filter
+        run: |
+          cat > kindle.css <<'EOF'
+          body { font-family: serif; line-height: 1.6; max-width: 40em; margin: 0 auto; padding: 0 1em; }
+          h1 { page-break-before: always; }
+          h1.title { page-break-before: avoid; }
+          h1, h2, h3 { page-break-after: avoid; }
+          pre, pre code { white-space: pre-wrap; word-wrap: break-word; }
+          pre { font-size: 0.85em; border-left: 3px solid #999; padding-left: 0.6em; }
+          img { max-width: 100%; height: auto; }
+          table { border-collapse: collapse; }
+          th, td { border: 1px solid #888; padding: 0.2em 0.4em; }
+          blockquote { border-left: 3px solid #999; margin-left: 0; padding-left: 1em; color: #444; }
+          EOF
+
+          cat > kindle.lua <<'EOF'
+          -- Drop online badges and unwrap repo-relative links that cannot work offline.
+          local badge_patterns = { "shields%.io", "colab%-badge", "badge%.svg" }
+
+          local function has_badge(text)
+            for _, p in ipairs(badge_patterns) do
+              if text:find(p) then return true end
+            end
+            return false
+          end
+
+          function Image(el)
+            if has_badge(el.src) then return {} end
+          end
+
+          function RawInline(el)
+            if el.format:match("html") and has_badge(el.text) then return {} end
+          end
+
+          function RawBlock(el)
+            if el.format:match("html") and has_badge(el.text) then return {} end
+          end
+
+          function Link(el)
+            local t = el.target
+            if t:sub(1, 1) == "#" or t:match("^%a[%w+.%-]*:") then return nil end
+            return el.content
+          end
+          EOF
+
+      - name: Build HTML and EPUB
+        working-directory: src
+        run: |
+          shopt -s nullglob
+          mkdir -p "$GITHUB_WORKSPACE/out"
+
+          candidates=(
+            README.md
+            chapters/*.md
+            fine-tuning/README.md
+            fine-tuning/[0-9]*.md
+            "explanations and examples WIP"/*.md
+            chinese/README.md
+          )
+          files=()
+          for f in "${candidates[@]}"; do
+            if [ -f "$f" ]; then files+=("$f"); fi
+          done
+          if [ ${#files[@]} -eq 0 ]; then echo "No Markdown files found"; exit 1; fi
+
+          printf '%s\n' "${files[@]}" | sort > "$RUNNER_TEMP/included.txt"
+          git -c core.quotepath=off ls-files '*.md' | grep -vx 'CONTRIBUTING.md' | sort > "$RUNNER_TEMP/all.txt"
+          missing=$(comm -13 "$RUNNER_TEMP/included.txt" "$RUNNER_TEMP/all.txt")
+
+          common=(
+            --from=gfm
+            --file-scope
+            --toc --toc-depth=2
+            --no-highlight
+            --metadata title="从零训练你的 GPT（How to Train Your GPT 中文版）"
+            --metadata lang=zh-CN
+            --lua-filter="$GITHUB_WORKSPACE/kindle.lua"
+            --css="$GITHUB_WORKSPACE/kindle.css"
+            --resource-path=".:chapters:fine-tuning:chinese:notebooks:explanations and examples WIP"
+          )
+
+          pandoc "${files[@]}" "${common[@]}" --standalone --embed-resources \
+            -o "$GITHUB_WORKSPACE/out/how-to-train-your-gpt-zh.html"
+          pandoc "${files[@]}" "${common[@]}" \
+            -o "$GITHUB_WORKSPACE/out/how-to-train-your-gpt-zh.epub"
+
+          {
+            echo "### Kindle 构建结果"
+            echo "- 收录 Markdown：${#files[@]} / $(wc -l < "$RUNNER_TEMP/all.txt")"
+            echo "- HTML（未压缩）：$(du -h "$GITHUB_WORKSPACE/out/how-to-train-your-gpt-zh.html" | cut -f1)"
+            echo "- EPUB：$(du -h "$GITHUB_WORKSPACE/out/how-to-train-your-gpt-zh.epub" | cut -f1)"
+            if [ -n "$missing" ]; then
+              echo "- 未收录："
+              echo "$missing" | sed 's/^/  - /'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kindle-book
+          path: out/
+          if-no-files-found: error
