@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -32,3 +32,13 @@ jobs:
           path: dist/how-to-train-your-gpt-zh-kindle.html
           if-no-files-found: error
           retention-days: 30
+      - name: Publish HTML to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="kindle-html-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$TAG" \
+            "dist/how-to-train-your-gpt-zh-kindle.html#Kindle HTML" \
+            --title "Kindle HTML ${GITHUB_RUN_NUMBER}" \
+            --notes "由 GitHub Actions 自动生成。源码提交：${GITHUB_SHA}" \
+            --target "$GITHUB_SHA"          
