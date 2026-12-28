@@ -137,6 +137,7 @@ jobs:
           TAG="kindle-book-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
           gh release create "$TAG" \
             "out/how-to-train-your-gpt-zh.azw3#Kindle AZW3" \
+            --repo "$GITHUB_REPOSITORY" \
             --title "Kindle book ${GITHUB_RUN_NUMBER}" \
             --notes "由 GitHub Actions 自动生成。源码提交：${GITHUB_SHA}" \
             --target "$GITHUB_SHA"
