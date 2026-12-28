@@ -16,11 +16,12 @@ jobs:
           repository: l0K1ngg/how-to-train-your-gpt-zh
           path: src
 
-      - name: Install pandoc
+      - name: Install Pandoc and Calibre
         run: |
           sudo apt-get update
-          sudo apt-get install -y pandoc
+          sudo apt-get install -y pandoc calibre
           pandoc --version
+          ebook-convert --version
 
       - name: Write Kindle CSS and filter
         run: |
@@ -107,12 +108,15 @@ jobs:
             -o "$GITHUB_WORKSPACE/out/how-to-train-your-gpt-zh.html"
           pandoc "${files[@]}" "${common[@]}" \
             -o "$GITHUB_WORKSPACE/out/how-to-train-your-gpt-zh.epub"
+          ebook-convert "$GITHUB_WORKSPACE/out/how-to-train-your-gpt-zh.epub" \
+            "$GITHUB_WORKSPACE/out/how-to-train-your-gpt-zh.azw3"
 
           {
             echo "### Kindle 构建结果"
             echo "- 收录 Markdown：${#files[@]} / $(wc -l < "$RUNNER_TEMP/all.txt")"
             echo "- HTML（未压缩）：$(du -h "$GITHUB_WORKSPACE/out/how-to-train-your-gpt-zh.html" | cut -f1)"
             echo "- EPUB：$(du -h "$GITHUB_WORKSPACE/out/how-to-train-your-gpt-zh.epub" | cut -f1)"
+            echo "- AZW3：$(du -h "$GITHUB_WORKSPACE/out/how-to-train-your-gpt-zh.azw3" | cut -f1)"
             if [ -n "$missing" ]; then
               echo "- 未收录："
               echo "$missing" | sed 's/^/  - /'
