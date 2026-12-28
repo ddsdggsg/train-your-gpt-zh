@@ -151,7 +151,7 @@ jobs:
           path: out/
           if-no-files-found: error
 
-      - name: Publish AZW3 to GitHub Release
+      - name: Publish book files to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           BOOK_TITLE: ${{ steps.book.outputs.title }}
@@ -159,6 +159,8 @@ jobs:
         run: |
           TAG="kindle-book-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
           gh release create "$TAG" \
+            "out/$BOOK_SLUG.html" \
+            "out/$BOOK_SLUG.epub" \
             "out/$BOOK_SLUG.azw3" \
             --repo "$GITHUB_REPOSITORY" \
             --title "$BOOK_TITLE - Kindle ${GITHUB_RUN_NUMBER}" \
