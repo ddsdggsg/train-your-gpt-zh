@@ -2,6 +2,11 @@ name: Build Kindle book
 
 on:
   workflow_dispatch:
+    inputs:
+      book_title:
+        description: "书名；留空时从 README.md 的一级标题读取"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -10,11 +15,25 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout tutorial
+      - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          repository: l0K1ngg/how-to-train-your-gpt-zh
-          path: src
+
+      - name: Determine book title and filename
+        id: book
+        env:
+          BOOK_TITLE_INPUT: ${{ inputs.book_title }}
+        run: |
+          BOOK_SLUG="${GITHUB_REPOSITORY##*/}"
+          BOOK_TITLE="${BOOK_TITLE_INPUT//$'\r'/}"
+          BOOK_TITLE="${BOOK_TITLE%%$'\n'*}"
+          if [ -z "$BOOK_TITLE" ] && [ -f README.md ]; then
+            BOOK_TITLE=$(awk '/^# +/ { sub(/^# +/, ""); print; exit }' README.md)
+          fi
+          if [ -z "$BOOK_TITLE" ]; then
+            BOOK_TITLE="$BOOK_SLUG"
+          fi
+          printf 'slug=%s\n' "$BOOK_SLUG" >> "$GITHUB_OUTPUT"
+          printf 'title=%s\n' "$BOOK_TITLE" >> "$GITHUB_OUTPUT"
 
       - name: Install Pandoc and Calibre
         run: |
@@ -69,7 +88,9 @@ jobs:
           EOF
 
       - name: Build HTML and EPUB
-        working-directory: src
+        env:
+          BOOK_TITLE: ${{ steps.book.outputs.title }}
+          BOOK_SLUG: ${{ steps.book.outputs.slug }}
         run: |
           shopt -s nullglob
           mkdir -p "$GITHUB_WORKSPACE/out"
@@ -97,7 +118,7 @@ jobs:
             --file-scope
             --toc --toc-depth=2
             --no-highlight
-            --metadata title="从零训练你的 GPT（How to Train Your GPT 中文版）"
+            --metadata title="$BOOK_TITLE"
             --metadata lang=zh-CN
             --lua-filter="$GITHUB_WORKSPACE/kindle.lua"
             --css="$GITHUB_WORKSPACE/kindle.css"
@@ -105,18 +126,18 @@ jobs:
           )
 
           pandoc "${files[@]}" "${common[@]}" --standalone --embed-resources \
-            -o "$GITHUB_WORKSPACE/out/how-to-train-your-gpt-zh.html"
+            -o "$GITHUB_WORKSPACE/out/$BOOK_SLUG.html"
           pandoc "${files[@]}" "${common[@]}" \
-            -o "$GITHUB_WORKSPACE/out/how-to-train-your-gpt-zh.epub"
-          ebook-convert "$GITHUB_WORKSPACE/out/how-to-train-your-gpt-zh.epub" \
-            "$GITHUB_WORKSPACE/out/how-to-train-your-gpt-zh.azw3"
+            -o "$GITHUB_WORKSPACE/out/$BOOK_SLUG.epub"
+          ebook-convert "$GITHUB_WORKSPACE/out/$BOOK_SLUG.epub" \
+            "$GITHUB_WORKSPACE/out/$BOOK_SLUG.azw3"
 
           {
-            echo "### Kindle 构建结果"
+            echo "### Kindle 构建结果：$BOOK_TITLE"
             echo "- 收录 Markdown：${#files[@]} / $(wc -l < "$RUNNER_TEMP/all.txt")"
-            echo "- HTML（未压缩）：$(du -h "$GITHUB_WORKSPACE/out/how-to-train-your-gpt-zh.html" | cut -f1)"
-            echo "- EPUB：$(du -h "$GITHUB_WORKSPACE/out/how-to-train-your-gpt-zh.epub" | cut -f1)"
-            echo "- AZW3：$(du -h "$GITHUB_WORKSPACE/out/how-to-train-your-gpt-zh.azw3" | cut -f1)"
+            echo "- HTML（未压缩）：$(du -h "$GITHUB_WORKSPACE/out/$BOOK_SLUG.html" | cut -f1)"
+            echo "- EPUB：$(du -h "$GITHUB_WORKSPACE/out/$BOOK_SLUG.epub" | cut -f1)"
+            echo "- AZW3：$(du -h "$GITHUB_WORKSPACE/out/$BOOK_SLUG.azw3" | cut -f1)"
             if [ -n "$missing" ]; then
               echo "- 未收录："
               echo "$missing" | sed 's/^/  - /'
@@ -126,18 +147,20 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: kindle-book
+          name: kindle-book-${{ steps.book.outputs.slug }}
           path: out/
           if-no-files-found: error
 
       - name: Publish AZW3 to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          BOOK_TITLE: ${{ steps.book.outputs.title }}
+          BOOK_SLUG: ${{ steps.book.outputs.slug }}
         run: |
           TAG="kindle-book-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
           gh release create "$TAG" \
-            "out/how-to-train-your-gpt-zh.azw3#Kindle AZW3" \
+            "out/$BOOK_SLUG.azw3" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Kindle book ${GITHUB_RUN_NUMBER}" \
-            --notes "由 GitHub Actions 自动生成。源码提交：${GITHUB_SHA}" \
+            --title "$BOOK_TITLE - Kindle ${GITHUB_RUN_NUMBER}" \
+            --notes "由 GitHub Actions 自动生成。书名：${BOOK_TITLE}。源码提交：${GITHUB_SHA}" \
             --target "$GITHUB_SHA"
