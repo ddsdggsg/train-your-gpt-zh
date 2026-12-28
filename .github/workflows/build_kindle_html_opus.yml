@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -129,3 +129,14 @@ jobs:
           name: kindle-book
           path: out/
           if-no-files-found: error
+
+      - name: Publish AZW3 to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="kindle-book-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$TAG" \
+            "out/how-to-train-your-gpt-zh.azw3#Kindle AZW3" \
+            --title "Kindle book ${GITHUB_RUN_NUMBER}" \
+            --notes "由 GitHub Actions 自动生成。源码提交：${GITHUB_SHA}" \
+            --target "$GITHUB_SHA"
