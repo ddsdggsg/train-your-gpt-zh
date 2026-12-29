@@ -2,7 +2,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/章节-12-blue" alt="12 章">
-  <img src="https://img.shields.io/badge/专题讲解-28%20篇全中文-teal" alt="28 篇专题讲解，全部中文">
+  <img src="https://img.shields.io/badge/专题讲解-31%20篇全中文-teal" alt="31 篇专题讲解，全部中文">
   <img src="https://img.shields.io/badge/中文训练-新增-red" alt="新增中文训练">
   <img src="https://img.shields.io/badge/前置要求-Python%20基础-orange" alt="只需 Python 基础">
   <img src="https://img.shields.io/badge/架构-LLaMA%203%20风格-purple" alt="LLaMA 3 风格">
@@ -24,8 +24,10 @@
 | 新增内容 | 说明 |
 |---|---|
 | 🀄 [用中文训练你的 GPT](chinese/README.md) | 原教程只能训英文。新增一章，换成中文维基语料和自己训练的中文分词器（每个汉字的 token 数从 GPT-2 的 1.89 降到 0.76），模型代码一行不改，训完能用中文续写 |
-| 🇨🇳 [国内免费 GPU 一键运行](notebooks/modelscope_train_zh.ipynb) | Colab 在国内打不开，这个 notebook 用魔搭社区（ModelScope）的免费 GPU 跑中文训练，不用翻墙 |
-| 📌 中文版注 | 正文、笔记本和 28 篇专题里，标出并更正了原文的计算错误和过时说法，补上国内镜像、Qwen、DeepSeek 等本土内容 |
+| 🇨🇳 [国内免费 GPU 一键运行](notebooks/modelscope_train_zh.ipynb) | Colab 在国内打不开，这个 notebook 用魔搭社区（ModelScope）的免费 GPU 跑中文训练，不用翻墙；还新增了交互式采样对比工具 [`chinese/chat.py`](chinese/chat.py) |
+| 🎯 [中文 LoRA 与纯 PyTorch DPO 实战](fine-tuning/README.md) | 原 LoRA 笔记本全中文汉化，新增魔搭中文 LoRA 指令微调与多轮对话（[`modelscope_lora_zh.ipynb`](fine-tuning/notebooks/modelscope_lora_zh.ipynb)）及零重型依赖的 DPO 实战（[`dpo_finetune.ipynb`](fine-tuning/notebooks/dpo_finetune.ipynb)） |
+| 🔭 新增 3 篇中文进阶专题 | 补充了 [MLA 多头潜在注意力](explanations%20and%20examples%20WIP/mla.md)、[GRPO 组相对策略优化](explanations%20and%20examples%20WIP/grpo.md) 与 [中文分词器实测对比](explanations%20and%20examples%20WIP/chinese_tokenizers.md)，均附可运行验证代码 |
+| 📌 中文版注 | 正文、笔记本和 31 篇专题里，标出并更正了原文的计算错误和过时说法，补上国内镜像、Qwen、DeepSeek 等本土内容 |
 
 改编：[@l0K1ngg](https://github.com/l0K1ngg) · B 站：[space.bilibili.com/20607571](https://space.bilibili.com/20607571)。欢迎提 issue。
 
@@ -35,7 +37,7 @@
 
 这是一本 **12 章、7500 多行的交互式教程**，教你从零开始搭建、训练并运行一个现代语言模型。ChatGPT、Claude、LLaMA、Mistral 用的都是这一类架构。
 
-除了正文，还有 **28 篇独立的专题讲解**，把每项技术都讲透：RoPE、注意力、RMSNorm、SwiGLU、KV cache、AdamW、混合精度等等。另有两篇故事式的长文，带着一句话从头到尾走完整个模型。每篇都是同一个风格：用小孩能听懂的话，不堆术语，配一段能直接运行的代码。
+除了正文，还有 **31 篇独立的专题讲解**，把每项技术都讲透：RoPE、注意力、RMSNorm、SwiGLU、KV cache、AdamW、混合精度等等。另有两篇故事式的长文，带着一句话从头到尾走完整个模型。每篇都是同一个风格：用小孩能听懂的话，不堆术语，配一段能直接运行的代码。
 
 你不会只是「读」一遍 Transformer，而是**每一行都自己写**：分词器、嵌入、注意力、训练循环、推理引擎。每一行代码都有注释，说清楚它**做了什么**、**为什么要这样做**。
 
@@ -129,11 +131,11 @@ jupyter notebook notebooks/02_tokenization.ipynb
 
 <a id="topics"></a>
 
-## 📚 专题讲解（28 篇）
+## 📚 专题讲解（31 篇）
 
-除了正文，`explanations and examples WIP/` 目录里还有 28 篇独立的专题，每篇讲透一项技术：先打比方，再上公式，最后给一段能运行的代码。
+除了正文，`explanations and examples WIP/` 目录里还有 31 篇独立的专题，每篇讲透一项技术：先打比方，再上公式，最后给一段能运行的代码。
 
-> 📌 **中文版注**：28 篇已全部译完。翻译时逐篇核对了原文的公式、代码和数字，原文算错或已经过时的地方都写明了更正，并补上了 Qwen、DeepSeek 等国产模型的例子，28 篇里一共加了 184 条中文版注。
+> 📌 **中文版注**：原仓库 28 篇已全部译完（逐篇核对公式、代码和数字，共加入 184 条中文版注），并额外新增了 **MLA**、**GRPO** 与 **中文分词器实测对比** 3 篇本土进阶专题，合计 31 篇。
 
 **📖 读完正文，再看这两篇长文**，能把所有内容串起来：
 
@@ -145,6 +147,7 @@ jupyter notebook notebooks/02_tokenization.ipynb
 | 专题 | 讲什么 |
 |---|---|
 | [BPE 分词](explanations%20and%20examples%20WIP/bpe_tokenization.md) | 文字怎么变成 token，中文为什么吃亏 |
+| [中文分词器实测对比](explanations%20and%20examples%20WIP/chinese_tokenizers.md) | 【新增】字级、GPT-2、cl100k、o200k、自训中文 BPE 与大词表取舍 |
 | [词嵌入](explanations%20and%20examples%20WIP/embeddings.md) | 数字怎么变成意思 |
 | [RoPE 旋转位置编码](explanations%20and%20examples%20WIP/rope.md) | 怎样用旋转来编码词序 |
 | [注意力](explanations%20and%20examples%20WIP/attention.md) | 用 3 个 token 的例子一步步手算 |
@@ -181,6 +184,8 @@ jupyter notebook notebooks/02_tokenization.ipynb
 | 专题 | 讲什么 |
 |---|---|
 | [分组查询注意力](explanations%20and%20examples%20WIP/grouped_query_attention.md) | MHA、GQA、MQA，以及 DeepSeek 的 MLA |
+| [多头潜在注意力（MLA）](explanations%20and%20examples%20WIP/mla.md) | 【新增】DeepSeek 核心省显存架构：低秩压缩与推理时矩阵吸收 |
+| [组相对策略优化（GRPO）](explanations%20and%20examples%20WIP/grpo.md) | 【新增】DeepSeek-R1 推理后训练核心：砍掉 Critic、组内相对优势 |
 | [混合专家（MoE）](explanations%20and%20examples%20WIP/mixture_of_experts.md) | DeepSeek-V3、Qwen3 怎样用稀疏路由把模型做大 |
 | [编码器与解码器](explanations%20and%20examples%20WIP/encoder_decoder_architectures.md) | GPT、BERT、T5 三大家族的区别 |
 
@@ -340,7 +345,8 @@ jupyter notebook notebooks/02_tokenization.ipynb
 │   └── 🇨🇳 modelscope_train_zh.ipynb ← 【新增】国内免费 GPU 一键训练中文模型
 ├── 🀄 chinese/              ← 【新增】用中文训练你的 GPT
 │   ├── 📄 README.md
-│   └── 🐍 train_chinese.py
+│   ├── 🐍 train_chinese.py
+│   └── 💬 chat.py           ← 交互式续写与采样参数对比工具
 ├── 🎯 fine-tuning/           ← 微调指南：LoRA、QLoRA、数据准备
 │   ├── 📄 README.md
 │   ├── 01_what_is_finetuning.md
@@ -350,10 +356,26 @@ jupyter notebook notebooks/02_tokenization.ipynb
 │   ├── 05_full_finetune.md
 │   ├── 06_dpo_explained.md
 │   ├── 07_prompt_vs_finetune.md
-│   └── 📓 notebooks/lora_finetune.ipynb
-├── 📚 explanations and examples WIP/ ← 独立专题讲解（28 篇）
+│   └── 📓 notebooks/
+│       ├── lora_finetune.ipynb        ← LoRA 微调实战（全中文注释）
+│       ├── modelscope_lora_zh.ipynb   ← 【新增】魔搭/CPU 中文 LoRA 指令微调与对话
+│       └── dpo_finetune.ipynb         ← 【新增】纯 PyTorch 极简 DPO 偏好对齐实战
+├── 📚 explanations and examples WIP/ ← 独立专题讲解（31 篇）
 └── 📄 CONTRIBUTING.md
 ```
+
+---
+
+## 🤝 路线图与欢迎认领（Good First Issues）
+
+这个仓库靠大家一起维护会越变越好。如果你刚读完教程想动手提第一个 PR，可以直接从下面这些低门槛任务里挑一个认领：
+
+- ⏱️ **不同设备训练耗时实测表**：用你的 Mac（MPS）、NVIDIA 显卡或纯 CPU 跑一遍中文训练，把耗时和 loss 补到实测表里
+- 📐 **核心章节张量形状 Mermaid 流程图**：把每一步 `(B, T, d_model)` 的形状变化画成直观流程图，帮新手不再晕维度
+- 📚 **更多中文小语料训练案例**：用古诗、武侠小说、中文代码注释等小语料跑通训练并分享生成样例
+- 📝 **每章 3 道自测思考题与参考答案**：给前 10 章补上小练习，学完立刻检验掌握程度
+
+👉 查看所有待认领的新手任务：[Good First Issues 列表](https://github.com/l0K1ngg/how-to-train-your-gpt-zh/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)（提交前可以参考 [CONTRIBUTING.md](CONTRIBUTING.md)）。
 
 ---
 

@@ -144,6 +144,25 @@ python chinese/train_chinese.py --text 我的语料.txt --docs 100000
 
 所以 CPU 版的意义是：在自己电脑上半小时内，从零看着一个模型从乱码学到「像中文」，把整条训练流程走通。想自己复现，在仓库根目录运行 `python chinese/train_chinese.py --steps 4000` 即可。
 
+## 交互式续写与采样参数对比（`chinese/chat.py`）
+
+训完模型后，不用反复改脚本里的提示词，直接运行交互式采样小工具就能上手玩：
+
+```bash
+# 进入命令行交互模式（自动查找 chinese/checkpoints/model_zh_gpu.pt 或 model_zh_tiny.pt）
+python chinese/chat.py
+
+# 指定检查点和采样参数，对单句提示词续写
+python chinese/chat.py --prompt "中国的首都" --temperature 0.7 --top-k 40 --top-p 0.9 --max-new-tokens 80
+
+# 对比模式：对同一句提示词，并排展示 4 组不同 temperature / top-k / top-p 的续写结果
+python chinese/chat.py --prompt "人工智能是" --compare
+```
+
+进入交互模式后，还可以随时输入 `/temp 0.6`、`/topk 40`、`/topp 0.9`、`/len 100`、`/compare` 实时切换采样参数，直观感受温度与核采样对生成风格的影响。
+
+如果想进一步把预训练模型变成能多轮问答的中文助手，可以接着跑 [`fine-tuning/notebooks/modelscope_lora_zh.ipynb`](../fine-tuning/notebooks/modelscope_lora_zh.ipynb)。
+
 ## 可以接着玩的
 
 - **换语料**：用一本小说训练，看模型能不能学会作者的口吻。古诗词语料训出来的模型会自动押韵吗？
