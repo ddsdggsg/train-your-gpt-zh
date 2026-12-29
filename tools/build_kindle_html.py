@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import html
 import mimetypes
+import os
 import re
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -11,7 +12,8 @@ import markdown
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "dist" / "how-to-train-your-gpt-zh-kindle.html"
+REPOSITORY_NAME = os.environ.get("GITHUB_REPOSITORY", "").rsplit("/", 1)[-1] or ROOT.name
+OUTPUT = ROOT / "dist" / f"{REPOSITORY_NAME}-kindle.html"
 
 SKIP_NAMES = {
     "contributing.md",
@@ -211,17 +213,18 @@ def main() -> None:
             f'<h1>{html.escape(title)}</h1>\n{fragment}\n</section>'
         )
 
+    book_title = html.escape(REPOSITORY_NAME)
     document = f"""<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>从零训练你的 GPT（中文版）</title>
+<title>{book_title}</title>
 <style>{CSS}</style>
 </head>
 <body>
 <header>
-<h1>从零训练你的 GPT（中文版）</h1>
+<h1>{book_title}</h1>
 <p>Kindle 简化阅读版；目录与正文合并为单个 HTML 文件。</p>
 </header>
 <nav>
